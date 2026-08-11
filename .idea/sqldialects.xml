@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="SqlDialectMappings">
+    <file url="file://$PROJECT_DIR$/Query.sql" dialect="PostgreSQL" />
+    <file url="file://$PROJECT_DIR$/Services/inventory-service/inventory_service/src/main/resources/db/migration/ V2__create_indexes.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/inventory-service/inventory_service/src/main/resources/db/migration/V1__create_inventory_tables.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/inventory-service/inventory_service/src/main/resources/db/migration/V3__seed_inventory_status.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/notification-service/notification_service/src/main/resources/db/migration/V2__create_notification_preferences_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/notification-service/notification_service/src/main/resources/db/migration/V3__create_notification_devices_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/notification-service/notification_service/src/main/resources/db/migration/V4__create_announcements_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/notification-service/notification_service/src/main/resources/db/migration/V5__create_toast_notifications_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/product-service/product_service/src/main/resources/db/migration/V3__create_products_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/supplier-service/supplier_service/src/main/resources/db/migration/V1__create_suppliers_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/supplier-service/supplier_service/src/main/resources/db/migration/V3__create_supplier_documents_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/Services/supplier-service/supplier_service/src/main/resources/db/migration/V6__create_supply_orders_table.sql" dialect="GenericSQL" />
+    <file url="file://$PROJECT_DIR$/tradepulse_shops.sql" dialect="PostgreSQL" />
+  </component>
+</project>

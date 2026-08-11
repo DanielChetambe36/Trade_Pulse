@@ -1,0 +1,51 @@
+server:
+  port: 8087
+
+spring:
+
+  application:
+    name: payment-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/payment_db
+    username: postgres
+    password: postgres
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+
+    open-in-view: false
+
+  flyway:
+    enabled: true
+
+services:
+
+  checkout:
+    url: http://localhost:8085
+
+  order:
+    url: http://localhost:8086
+
+  user:
+    url: http://localhost:8081
+
+payment:
+
+  session:
+    expiration-minutes: 30
+
+  mpesa:
+    enabled: true
+
+  stripe:
+    enabled: true
+
+springdoc:
+
+  api-docs:
+    path: /api-docs
+
+  swagger-ui:
+    path: /swagger-ui

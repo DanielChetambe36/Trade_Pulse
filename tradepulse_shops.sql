@@ -1,0 +1,1 @@
+CREATE DATABASE tradepulse_shops;

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ExternalStorageConfigurationManager" enabled="true" />
+  <component name="MavenProjectsManager">
+    <option name="originalFiles">
+      <list>
+        <option value="$PROJECT_DIR$/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/config-server/config-server/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/discovery-server/discovery/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/user-service/user-service/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/shop-service/shop_service/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/product-service/product_service/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/inventory-service/inventory_service/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/order_service/order_service/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/supplier-service/supplier_service/pom.xml" />
+        <option value="$PROJECT_DIR$/Services/notification-service/notification_service/pom.xml" />
+      </list>
+    </option>
+    <option name="ignoredFiles">
+      <set>
+        <option value="$PROJECT_DIR$/pom.xml" />
+      </set>
+    </option>
+  </component>
+  <component name="ProjectRootManager" version="2" project-jdk-name="26" project-jdk-type="JavaSDK">
+    <output url="file://$PROJECT_DIR$/out" />
+  </component>
+</project>

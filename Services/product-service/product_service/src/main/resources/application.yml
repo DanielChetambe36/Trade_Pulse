@@ -1,0 +1,9 @@
+spring:
+  config:
+    import: optional:configserver:http://localhost:8888
+  application:
+    name: product_service
+jwt:
+  secret: 6b1aef52c40d5d3f7d8d7b9c9a11223344556677889900112233445566778899
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
