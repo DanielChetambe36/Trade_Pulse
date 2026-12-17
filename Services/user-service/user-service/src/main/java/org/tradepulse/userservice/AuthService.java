@@ -3,6 +3,9 @@ package org.tradepulse.userservice;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.time.Instant;
+import java.util.Date;
 
 import java.util.UUID;
 
@@ -12,7 +15,9 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RevokedTokenRepository revokedTokenRepository;
 
+    @Transactional
     public UserResponse register(RegisterRequest request) {
         if (userRepository.existsByEmail(request.getEmail())) {
             throw new RuntimeException( "Email already registered" );
@@ -27,7 +32,7 @@ public class AuthService {
                                 request.getPassword()
                         )
                 )
-                .role(Role.valueOf(request.getRole().toUpperCase()))
+                .role(Role.CUSTOMER)
                 .emailVerified(false)
                 .twoFactorEnabled(false)
                 .verificationToken( UUID.randomUUID().toString() )
@@ -40,7 +45,7 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
         User user = userRepository
                 .findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException( "Invalid email or password" ));
+                .orElseThrow(() -> new RuntimeException( "Invalid email or Password" ));
         if (!passwordEncoder.matches( request.getPassword(), user.getPassword() )) {
             throw new RuntimeException( "Invalid email or password" );
         }
@@ -50,19 +55,77 @@ public class AuthService {
         return new LoginResponse( accessToken, refreshToken, "Bearer", mapToUserResponse(user) );
     }
 
-    public void logout() {
-        // For stateless JWT authentication,
-        // token invalidation can be handled
-        // using token blacklisting or Redis.
+
+    @Transactional
+    public void logout(String accessToken, String refreshToken) {
+
+        revokeToken(accessToken, "ACCESS");
+        revokeToken(refreshToken, "REFRESH");
     }
 
-    public LoginResponse refreshToken( String refreshToken ) {
-        String email = jwtService.extractUsername( refreshToken );
-        User user = userRepository.findByEmail(email).orElseThrow();
+    private void revokeToken(String token, String expectedType) {
+
+        String actualType = jwtService.extractClaim(
+                token,
+                claims -> claims.get("type", String.class)
+        );
+
+        if (!expectedType.equals(actualType)) {
+            throw new IllegalArgumentException("Invalid token type");
+        }
+
+        String tokenId = jwtService.extractTokenId(token);
+
+        if (tokenId == null || tokenId.isBlank()) {
+            throw new IllegalArgumentException("Invalid token");
+        }
+
+        if (!revokedTokenRepository.existsByTokenId(tokenId)) {
+
+            RevokedToken revokedToken = RevokedToken.builder()
+                    .tokenId(tokenId)
+                    .expiresAt(
+                            jwtService.extractExpiration(token).toInstant()
+                    )
+                    .revokedAt(Instant.now())
+                    .build();
+
+            revokedTokenRepository.save(revokedToken);
+        }
+    }
+
+
+
+    public LoginResponse refreshToken(String refreshToken) {
+
+        // Extract the JWT ID.
+        String tokenId = jwtService.extractTokenId(refreshToken);
+
+        // Reject revoked refresh tokens.
+        if (revokedTokenRepository.existsByTokenId(tokenId)) {
+            throw new RuntimeException("Refresh token has been revoked");
+        }
+
+        // Validate token expiration and extract user identity.
+        String email = jwtService.extractUsername(refreshToken);
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                        new RuntimeException("User not found")
+                );
+
+        // Generate a new access token.
         String newAccessToken = jwtService.generateAccessToken(user);
 
-        return new LoginResponse( newAccessToken, refreshToken, "Bearer", mapToUserResponse(user));
+        // Keep the existing refresh token.
+        return new LoginResponse(
+                newAccessToken,
+                refreshToken,
+                "Bearer",
+                mapToUserResponse(user)
+        );
     }
+
 
     public void forgotPassword(String email) {
         User user = userRepository.findByEmail(email).orElseThrow();

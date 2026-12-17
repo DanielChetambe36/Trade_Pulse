@@ -1,9 +1,47 @@
-  spring:
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: user-service
+
+  # PostgreSQL configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5434/tradepulse_users
+    username: tradepulse_admin
+    password: "TradePulseDB2026!"
+    driver-class-name: org.postgresql.Driver
+
+  # JPA configuration
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    open-in-view: false
+
+  # Flyway database migrations
+  flyway:
+    enabled: true
+
+  # Disable Config Server for standalone testing
+  cloud:
     config:
-      import: optional:configserver:http://localhost:8888
-    application:
-     name: user-service
-  jwt:
-    secret: "tradepulse-super-secret-key-2026-development"
-    access-token-expiration: 900000 # 15 minutes
-    refresh-token-expiration: 604800000 # 7 days
+      enabled: false
+
+# JWT configuration
+jwt:
+  secret: "tradepulse-super-secret-key-2026-development"
+  access-token-expiration: 900000
+  refresh-token-expiration: 604800000
+
+# Disable Eureka for standalone testing
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+  logging:
+    level:
+      org.springframework.security: TRACE

@@ -2,6 +2,8 @@ package org.tradepulse.userservice;
 
 import jakarta.persistence.*;
 import lombok.*;
+
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -26,6 +28,14 @@ public class  User {
     private String lastName;
     private String phoneNumber;
 
+    @Column(unique = true)
+    private String username;
+    private String gender;
+    private LocalDate dateOfBirth;
+    private String location;
+    private String bio;
+    private String profileImageUrl;
+
     @Enumerated(EnumType.STRING)
     private Role role;
     private boolean emailVerified;
@@ -44,6 +54,10 @@ public class  User {
 
         if (role == null) {
             role = Role.CUSTOMER;
+        }
+
+        if (username == null || username.isBlank()) {
+            username = lastName;
         }
     }
 

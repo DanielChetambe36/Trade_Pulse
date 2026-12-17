@@ -1,14 +1,16 @@
+
 package org.tradepulse.userservice;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.nio.charset.StandardCharsets;
 import java.util.Date;
 import java.util.UUID;
 import java.util.function.Function;
@@ -25,74 +27,104 @@ public class JwtService {
     @Value("${jwt.refresh-token-expiration}")
     private long refreshTokenExpiration;
 
-    /**
-     * Generate Access Token
-     */
+    // Generate Access Token
     public String generateAccessToken(User user) {
+
         return Jwts.builder()
                 .subject(user.getEmail())
                 .id(UUID.randomUUID().toString())
                 .claim("role", user.getRole().name())
+                .claim("type", "ACCESS")
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + accessTokenExpiration))
+                .expiration(new Date(
+                        System.currentTimeMillis() + accessTokenExpiration
+                ))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    /**
-     * Generate Refresh Token
-     */
+    // Generate Refresh Token
     public String generateRefreshToken(User user) {
+
         return Jwts.builder()
                 .subject(user.getEmail())
                 .id(UUID.randomUUID().toString())
+                .claim("type", "REFRESH")
                 .issuedAt(new Date())
-                .expiration(new Date(System.currentTimeMillis() + refreshTokenExpiration))
+                .expiration(new Date(
+                        System.currentTimeMillis() + refreshTokenExpiration
+                ))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
     }
 
-    /**
-     * Extract Username (Email)
-     */
+    // Extract Username (Email)
     public String extractUsername(String token) {
         return extractClaim(token, Claims::getSubject);
     }
 
-    /**
-     * Extract Expiration
-     */
+    // Extract Expiration
     public Date extractExpiration(String token) {
         return extractClaim(token, Claims::getExpiration);
     }
 
-    /**
-     * Extract Any Claim
-     */
-    public <T> T extractClaim(String token, Function<Claims, T> resolver) {
+    // Extract Any Claim
+    public <T> T extractClaim(
+            String token,
+            Function<Claims, T> resolver
+    ) {
         Claims claims = extractAllClaims(token);
         return resolver.apply(claims);
     }
 
-    /**
-     * Validate Token
-     */
+    // Validate Access Token
     public boolean isTokenValid(String token, User user) {
+
         String email = extractUsername(token);
-        return email.equals(user.getEmail()) && !isTokenExpired(token);
+
+        return email.equals(user.getEmail())
+                && isAccessToken(token)
+                && !isTokenExpired(token);
     }
 
-    /**
-     * Check Expiration
-     */
+    // Validate Refresh Token
+    public boolean isRefreshTokenValid(String token, User user) {
+
+        String email = extractUsername(token);
+
+        return email.equals(user.getEmail())
+                && isRefreshToken(token)
+                && !isTokenExpired(token);
+    }
+
+    // Check Expiration
     private boolean isTokenExpired(String token) {
         return extractExpiration(token).before(new Date());
     }
 
-    /**
-     * Parse Claims
-     */
+    // Check Access Token Type
+    public boolean isAccessToken(String token) {
+
+        return "ACCESS".equals(
+                extractClaim(token, claims ->
+                        claims.get("type", String.class)
+                )
+        );
+    }
+
+    // Check Refresh Token Type
+    public boolean isRefreshToken(String token) {
+
+        return "REFRESH".equals(
+                extractClaim(token, claims ->
+                        claims.get("type", String.class)
+                )
+        );
+    }
+
+    // Parse Claims
     private Claims extractAllClaims(String token) {
+
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -100,11 +132,16 @@ public class JwtService {
                 .getPayload();
     }
 
-    /**
-     * JWT Signing Key
-     */
+    // Generate JWT Signing Key
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(jwtSecret);
+
+        byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+
         return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    // Extract JWT ID
+    public String extractTokenId(String token) {
+        return extractClaim(token, Claims::getId);
     }
 }

@@ -1,0 +1,9 @@
+package org.tradepulse.courier_service;
+
+public class BadRequestException extends RuntimeException {
+
+    public BadRequestException(String message) {
+        super(message);
+    }
+
+}

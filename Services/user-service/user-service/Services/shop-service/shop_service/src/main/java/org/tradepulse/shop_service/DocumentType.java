@@ -1,0 +1,28 @@
+package org.tradepulse.shop_service;
+
+public enum DocumentType {
+
+    BUSINESS_LICENSE,
+
+    BUSINESS_REGISTRATION_CERTIFICATE,
+
+    TAX_CERTIFICATE,
+
+    NATIONAL_ID,
+
+    PASSPORT,
+
+    LOGO,
+
+    BANNER,
+
+    SHOP_PHOTO,
+
+    HEALTH_CERTIFICATE,
+
+    FIRE_SAFETY_CERTIFICATE,
+
+    INSURANCE_CERTIFICATE,
+
+    OTHER
+}

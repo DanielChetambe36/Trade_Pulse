@@ -3,9 +3,10 @@ package org.tradepulse.userservice;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/api/users")
 @RequiredArgsConstructor
 public class UserController {
     private final UserService userService;
@@ -18,13 +19,13 @@ public class UserController {
 
     /* UPDATE PROFILE */
     @PutMapping("/profile")
-    public ResponseEntity<UserResponse> updateProfile( @RequestBody UpdateProfileRequest request ) {
+    public ResponseEntity<UserResponse> updateProfile( @Valid @RequestBody UpdateProfileRequest request ) {
         return ResponseEntity.ok( userService.updateProfile( request ) );
     }
 
     /* CHANGE PASSWORD */
     @PostMapping("/change-password")
-    public ResponseEntity<String> changePassword( @RequestBody ChangePasswordRequest request ) {
+    public ResponseEntity<String> changePassword( @Valid @RequestBody ChangePasswordRequest request ) {
         userService.changePassword( request );
         return ResponseEntity.ok( "Password changed successfully" );
     }
