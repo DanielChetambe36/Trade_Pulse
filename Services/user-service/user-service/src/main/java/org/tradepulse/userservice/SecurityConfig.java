@@ -113,6 +113,10 @@ public class SecurityConfig {
                                 HttpMethod.OPTIONS,
                                 "/**"
                         ).permitAll()
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/internal/auth/token-status"
+                        ).permitAll()
 
                         .anyRequest().authenticated()
                 )

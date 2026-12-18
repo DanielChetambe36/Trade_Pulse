@@ -16,6 +16,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.Optional;
 
 @Component
 @RequiredArgsConstructor
@@ -41,6 +42,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String jwt = authHeader.substring(7);
+
         try {
 
             // Reject refresh tokens used as access tokens.
@@ -66,33 +68,54 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
 
-            // Extract email.
+            // Extract email from JWT subject.
             String email = jwtService.extractUsername(jwt);
 
-            if (email != null &&
-                    SecurityContextHolder.getContext().getAuthentication() == null) {
+            // Retrieve user from database.
+            Optional<User> optionalUser = userRepository.findByEmail(email);
 
-                User user = userRepository.findByEmail(email).orElse(null);
+            if (optionalUser.isEmpty()) {
+                SecurityContextHolder.clearContext();
 
-                if (user != null && jwtService.isTokenValid(jwt, user)) {
+                response.sendError(
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        "User not found"
+                );
+                return;
+            }
 
-                    var authorities = List.of(
-                            new SimpleGrantedAuthority(
-                                    "ROLE_" + user.getRole().name()
-                            )
+            User user = optionalUser.get();
+
+            // Validate JWT against the retrieved user.
+            if (!jwtService.isTokenValid(jwt, user)) {
+
+                SecurityContextHolder.clearContext();
+
+                response.sendError(
+                        HttpServletResponse.SC_UNAUTHORIZED,
+                        "Invalid authentication credentials"
+                );
+                return;
+            }
+
+            // Create user's authorities.
+            var authorities = List.of(
+                    new SimpleGrantedAuthority(
+                            "ROLE_" + user.getRole().name()
+                    )
+            );
+
+            // Create Spring Security authentication.
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            user,
+                            null,
+                            authorities
                     );
 
-                    UsernamePasswordAuthenticationToken authentication =
-                            new UsernamePasswordAuthenticationToken(
-                                    user,
-                                    null,
-                                    authorities
-                            );
-
-                    SecurityContextHolder.getContext()
-                            .setAuthentication(authentication);
-                }
-            }
+            // Store authentication in SecurityContext.
+            SecurityContextHolder.getContext()
+                    .setAuthentication(authentication);
 
         } catch (io.jsonwebtoken.JwtException |
                  IllegalArgumentException ex) {
@@ -107,15 +130,19 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
-
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
+    protected boolean shouldNotFilter(
+            HttpServletRequest request
+    ) {
 
         String path = request.getServletPath();
 
-        return path.startsWith("/api/auth/")
-                && !path.equals("/api/auth/logout");
+        return (
+                path.startsWith("/api/auth/")
+                        && !path.equals("/api/auth/logout")
+        )
+                || path.equals("/internal/auth/token-status");
     }
 }
