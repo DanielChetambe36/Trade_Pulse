@@ -1,27 +1,20 @@
 package org.tradepulse.shop_service;
 
 import org.springframework.cloud.openfeign.FeignClient;
-import org.springframework.web.bind.annotation.*;
-import org.tradepulse.shop_service.FeignConfig;
-import org.tradepulse.shop_service.UserResponse;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 
 @FeignClient(
         name = "user-service",
-        configuration = FeignConfig.class
+        url = "${services.user.url}"
 )
 public interface UserServiceClient {
 
-    @GetMapping("/api/v1/users/{id}")
-    UserResponse getUserById(
-            @PathVariable Long id
+    @PostMapping("/internal/auth/token-status")
+    TokenStatusResponse checkTokenStatus(
+            @RequestBody TokenStatusRequest request,
+            @RequestHeader("X-Internal-Service-Key")
+            String internalServiceKey
     );
-
-    @GetMapping("/api/v1/users/me")
-    UserResponse getCurrentUser();
-
-    @PutMapping("/api/v1/users/password")
-    void changePassword(
-            @RequestBody Object request
-    );
-
 }

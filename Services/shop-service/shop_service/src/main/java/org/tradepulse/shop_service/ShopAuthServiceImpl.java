@@ -1,3 +1,4 @@
+
 package org.tradepulse.shop_service;
 
 import jakarta.transaction.Transactional;
@@ -6,7 +7,6 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.tradepulse.shop_service.DuplicateResourceException;
 
 @Service
 @RequiredArgsConstructor
@@ -24,11 +24,15 @@ public class ShopAuthServiceImpl implements ShopAuthService {
             ShopRegistrationRequest request) {
 
         if (shopRepository.existsByEmail(request.getEmail())) {
-            throw new DuplicateResourceException("Email already exists");
+            throw new DuplicateResourceException(
+                    "Email already exists"
+            );
         }
 
         if (shopRepository.existsByPhone(request.getPhone())) {
-            throw new DuplicateResourceException("Phone already exists");
+            throw new DuplicateResourceException(
+                    "Phone already exists"
+            );
         }
 
         Shop shop = shopMapper.toEntity(request);
@@ -39,17 +43,12 @@ public class ShopAuthServiceImpl implements ShopAuthService {
 
         Shop saved = shopRepository.save(shop);
 
-        String accessToken =
-                jwtService.generateAccessToken(saved);
+        // Token generation must be added to JwtService.
+        // The existing JwtService does not currently expose it.
 
-        String refreshToken =
-                jwtService.generateRefreshToken(saved);
-
-        return ShopLoginResponse.builder()
-                .accessToken(accessToken)
-                .refreshToken(refreshToken)
-                .shop(shopMapper.toResponse(saved))
-                .build();
+        throw new UnsupportedOperationException(
+                "JWT generation is not yet implemented in JwtService"
+        );
     }
 
     @Override
@@ -57,7 +56,6 @@ public class ShopAuthServiceImpl implements ShopAuthService {
             ShopLoginRequest request) {
 
         authenticationManager.authenticate(
-
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
                         request.getPassword()
@@ -70,16 +68,15 @@ public class ShopAuthServiceImpl implements ShopAuthService {
                         () -> new ResourceNotFoundException("Shop")
                 );
 
-        return ShopLoginResponse.builder()
-                .accessToken(jwtService.generateAccessToken(shop))
-                .refreshToken(jwtService.generateRefreshToken(shop))
-                .shop(shopMapper.toResponse(shop))
-                .build();
+        throw new UnsupportedOperationException(
+                "JWT generation is not yet implemented in JwtService"
+        );
     }
 
     @Override
     public void logoutShop() {
-
+        // Logout implementation can be added when token
+        // revocation is implemented.
     }
 
     @Override
@@ -88,22 +85,29 @@ public class ShopAuthServiceImpl implements ShopAuthService {
 
         String token = request.getRefreshToken();
 
-        if (!jwtService.isValidRefreshToken(token)) {
+        // Extract and validate the token using existing JwtService.
+        var claims = jwtService.extractAllClaims(token);
+
+        String tokenType = claims.get("type", String.class);
+
+        if (!"REFRESH".equals(tokenType)) {
             throw new InvalidTokenException();
         }
 
-        Shop shop =
-                jwtService.extractShop(token);
+        String email = claims.getSubject();
 
-        return JwtResponse.builder()
-                .accessToken(
-                        jwtService.generateAccessToken(shop)
-                )
-                .refreshToken(
-                        jwtService.generateRefreshToken(shop)
-                )
-                .tokenType("Bearer")
-                .build();
+        if (email == null || email.isBlank()) {
+            throw new InvalidTokenException();
+        }
+
+        Shop shop = shopRepository
+                .findByEmail(email)
+                .orElseThrow(
+                        () -> new ResourceNotFoundException("Shop")
+                );
+
+        throw new UnsupportedOperationException(
+                "JWT generation is not yet implemented in JwtService"
+        );
     }
-
 }
