@@ -14,6 +14,4 @@ public interface ShopAuthService {
 
     void logoutShop();
 
-    JwtResponse refreshToken(RefreshTokenRequest request);
-
 }
