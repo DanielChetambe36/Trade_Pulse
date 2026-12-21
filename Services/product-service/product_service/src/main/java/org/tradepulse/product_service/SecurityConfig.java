@@ -85,6 +85,12 @@ public class SecurityConfig {
                                         "/products/**"
                                 ).hasAnyRole("PRODUCER","ADMIN")
 
+                                // Producer product management
+                                .requestMatchers(
+                                        "/producer/products",
+                                        "/producer/products/**"
+                                ).hasAnyRole("PRODUCER", "ADMIN")
+
                                 /*
                                  * Swagger
                                  */

@@ -29,15 +29,15 @@ public class ProductResponse {
 
     private Integer stockQuantity;
 
-    private Double weight;
+    private BigDecimal weight;
 
     private String unit;
 
     private Double averageRating;
 
-    private Integer totalReviews;
+    private Long totalReviews;
 
-    private Integer totalSales;
+    private Long totalSales;
 
     private String status;
 

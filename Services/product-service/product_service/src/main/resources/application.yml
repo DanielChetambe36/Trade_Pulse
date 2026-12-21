@@ -1,9 +1,33 @@
-spring:
-  config:
-    import: optional:configserver:http://localhost:8888
-  application:
-    name: product_service
-jwt:
-  secret: 6b1aef52c40d5d3f7d8d7b9c9a11223344556677889900112233445566778899
-  access-token-expiration: 900000
-  refresh-token-expiration: 604800000
+
+  spring:
+    config:
+      import: optional:configserver:http://localhost:8888
+
+    application:
+      name: product_service
+
+    datasource:
+      url: jdbc:postgresql://localhost:5434/tradepulse_products
+      username: tradepulse_admin
+      password: "TradePulseDB2026!"
+      driver-class-name: org.postgresql.Driver
+
+    jpa:
+      hibernate:
+        ddl-auto: validate
+      show-sql: true
+      properties:
+        hibernate:
+          format_sql: true
+
+    flyway:
+      enabled: true
+      baseline-on-migrate: true
+
+  server:
+    port: 8080
+
+  jwt:
+    secret: 6b1aef52c40d5d3f7d8d7b9c9a11223344556677889900112233445566778899
+    access-token-expiration: 900000
+    refresh-token-expiration: 604800000

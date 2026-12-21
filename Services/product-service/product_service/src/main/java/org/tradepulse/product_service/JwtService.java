@@ -1,3 +1,4 @@
+
 package org.tradepulse.product_service;
 
 import io.jsonwebtoken.Claims;
@@ -5,12 +6,11 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.util.Date;
-import java.util.function.Function;
+import java.util.UUID;
 
 @Service
 public class JwtService {
@@ -23,24 +23,7 @@ public class JwtService {
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
-    public String extractUsername(String token) {
-        return extractClaim(token, Claims::getSubject);
-    }
-
-    public Date extractExpiration(String token) {
-        return extractClaim(token, Claims::getExpiration);
-    }
-
-    public <T> T extractClaim(
-            String token,
-            Function<Claims, T> resolver
-    ) {
-        Claims claims = extractAllClaims(token);
-        return resolver.apply(claims);
-    }
-
     public Claims extractAllClaims(String token) {
-
         return Jwts.parser()
                 .verifyWith(getSigningKey())
                 .build()
@@ -48,34 +31,39 @@ public class JwtService {
                 .getPayload();
     }
 
-    public boolean isTokenExpired(String token) {
-        return extractExpiration(token).before(new Date());
+    public String extractUsername(String token) {
+        return extractAllClaims(token).getSubject();
     }
 
-    public boolean validateToken(
-            String token,
-            Authentication authentication
-    ) {
+    public UUID extractUserId(String token) {
+        String userId = extractAllClaims(token)
+                .get("userId", String.class);
 
-        String username = extractUsername(token);
+        return UUID.fromString(userId);
+    }
 
-        return username.equals(authentication.getName())
-                && !isTokenExpired(token);
+    public String extractRole(String token) {
+        return extractAllClaims(token)
+                .get("role", String.class);
     }
 
     public boolean validateToken(String token) {
-
         try {
+            Claims claims = extractAllClaims(token);
 
-            extractAllClaims(token);
+            Date expiration = claims.getExpiration();
 
-            return true;
+            return expiration != null
+                    && expiration.after(new Date())
+                    && "ACCESS".equals(
+                    claims.get("type", String.class)
+            )
+                    && claims.getSubject() != null
+                    && claims.get("userId", String.class) != null
+                    && claims.get("role", String.class) != null;
 
         } catch (Exception e) {
-
             return false;
-
         }
-
     }
 }

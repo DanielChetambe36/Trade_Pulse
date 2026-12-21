@@ -32,7 +32,7 @@ public class CreateProductRequest {
     @Min(0)
     private Integer stockQuantity;
 
-    private Double weight;
+    private BigDecimal weight;
 
     private String unit;
 

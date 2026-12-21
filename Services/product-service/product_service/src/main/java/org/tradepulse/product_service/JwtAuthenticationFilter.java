@@ -1,10 +1,13 @@
+
 package org.tradepulse.product_service;
 
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -13,11 +16,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import io.jsonwebtoken.Claims;
-
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.Collectors;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -34,23 +35,28 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String jwt = getJwtFromRequest(request);
 
-        if (StringUtils.hasText(jwt) && jwtService.validateToken(jwt)) {
+        if (StringUtils.hasText(jwt)
+                && jwtService.validateToken(jwt)
+                && SecurityContextHolder.getContext()
+                .getAuthentication() == null) {
 
             Claims claims = jwtService.extractAllClaims(jwt);
 
-            String username = claims.getSubject();
+            String email = claims.getSubject();
 
-            @SuppressWarnings("unchecked")
-            List<String> roles = claims.get("roles", List.class);
+            UUID userId = UUID.fromString(
+                    claims.get("userId", String.class)
+            );
 
-            List<SimpleGrantedAuthority> authorities =
-                    roles.stream()
-                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                            .collect(Collectors.toList());
+            String role = claims.get("role", String.class);
+
+            List<SimpleGrantedAuthority> authorities = List.of(
+                    new SimpleGrantedAuthority("ROLE_" + role)
+            );
 
             UsernamePasswordAuthenticationToken authentication =
                     new UsernamePasswordAuthenticationToken(
-                            username,
+                            userId,
                             null,
                             authorities
                     );

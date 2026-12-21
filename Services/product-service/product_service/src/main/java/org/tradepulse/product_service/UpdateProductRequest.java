@@ -20,7 +20,7 @@ public class UpdateProductRequest {
 
     private Integer stockQuantity;
 
-    private Double weight;
+    private BigDecimal weight;
 
     private String unit;
 

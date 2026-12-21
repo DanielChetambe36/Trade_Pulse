@@ -7,10 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
-import org.tradepulse.product_service.Brand;
-import org.tradepulse.product_service.Category;
-import org.tradepulse.product_service.Product;
-import org.tradepulse.product_service.ProductStatus;
 
 import java.util.List;
 import java.util.Optional;

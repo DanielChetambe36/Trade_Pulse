@@ -2,6 +2,7 @@ package org.tradepulse.product_service;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.*;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -72,7 +73,7 @@ public class ProductServiceImpl implements ProductService {
 
                 // TODO
                 // Replace with authenticated producer ID
-                .producerId(UUID.randomUUID())
+                .producerId(getAuthenticatedProducerId())
 
                 .name(request.getName())
                 .description(request.getDescription())
@@ -97,8 +98,8 @@ public class ProductServiceImpl implements ProductService {
                 .trending(false)
 
                 .averageRating(0.0)
-                .totalReviews(0)
-                .totalSales(0)
+                .totalReviews(0L)
+                .totalSales(0L)
 
                 .build();
 
@@ -112,7 +113,7 @@ public class ProductServiceImpl implements ProductService {
             UUID productId,
             UpdateProductRequest request) {
 
-        Product product = findProduct(productId);
+        Product product = findProductForProducer(productId);
 
         if (request.getName() != null)
             product.setName(request.getName());
@@ -158,7 +159,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse publishProduct(UUID productId) {
 
-        Product product = findProduct(productId);
+        Product product = findProductForProducer(productId);
 
         product.setStatus(ProductStatus.PUBLISHED);
 
@@ -170,7 +171,7 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public ProductResponse archiveProduct(UUID productId) {
 
-        Product product = findProduct(productId);
+        Product product = findProductForProducer(productId);
 
         product.setStatus(ProductStatus.ARCHIVED);
 
@@ -184,7 +185,7 @@ public class ProductServiceImpl implements ProductService {
             UUID productId,
             MultipartFile[] files) {
 
-        Product product = findProduct(productId);
+        Product product = findProductForProducer(productId);
 
         int displayOrder =
                 productImageRepository.findByProduct(product).size();
@@ -224,7 +225,7 @@ public class ProductServiceImpl implements ProductService {
             UUID productId,
             UUID imageId) {
 
-        Product product = findProduct(productId);
+        Product product = findProductForProducer(productId);
 
         ProductImage image =
                 productImageRepository.findById(imageId)
@@ -266,7 +267,7 @@ public class ProductServiceImpl implements ProductService {
          * TODO
          * Replace with authenticated producer ID from JWT.
          */
-        UUID producerId = UUID.randomUUID();
+        UUID producerId = getAuthenticatedProducerId();
 
         Page<Product> products =
                 productRepository.findByProducerId(
@@ -505,6 +506,40 @@ public class ProductServiceImpl implements ProductService {
 
         );
 
+    }
+
+    private UUID getAuthenticatedProducerId() {
+
+        var authentication =
+                org.springframework.security.core.context.SecurityContextHolder
+                        .getContext()
+                        .getAuthentication();
+
+        if (authentication == null
+                || !authentication.isAuthenticated()
+                || !(authentication.getPrincipal() instanceof UUID)) {
+
+            throw new org.springframework.security.access.AccessDeniedException(
+                    "Authenticated producer identity not found"
+            );
+        }
+
+        return (UUID) authentication.getPrincipal();
+    }
+
+    private Product findProductForProducer(UUID productId) {
+
+        UUID producerId = getAuthenticatedProducerId();
+
+        Product product = findProduct(productId);
+
+        if (!product.getProducerId().equals(producerId)) {
+            throw new AccessDeniedException(
+                    "You are not authorized to manage this product."
+            );
+        }
+
+        return product;
     }
 
 }
