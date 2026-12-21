@@ -33,6 +33,7 @@ public class JwtService {
         return Jwts.builder()
                 .subject(user.getEmail())
                 .id(UUID.randomUUID().toString())
+                .claim("userId", user.getId().toString())
                 .claim("role", user.getRole().name())
                 .claim("type", "ACCESS")
                 .issuedAt(new Date())
@@ -135,7 +136,7 @@ public class JwtService {
     // Generate JWT Signing Key
     private SecretKey getSigningKey() {
 
-        byte[] keyBytes = jwtSecret.getBytes(StandardCharsets.UTF_8);
+        byte[] keyBytes = io.jsonwebtoken.io.Decoders.BASE64.decode(jwtSecret);
 
         return Keys.hmacShaKeyFor(keyBytes);
     }
