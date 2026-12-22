@@ -1,23 +1,27 @@
+
 package org.tradepulse.inventory_service;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+
 import lombok.RequiredArgsConstructor;
+
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
+
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
-import io.jsonwebtoken.Claims;
-
 import java.io.IOException;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Component
 @RequiredArgsConstructor
@@ -34,34 +38,54 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String jwt = getJwtFromRequest(request);
 
-        if (StringUtils.hasText(jwt) && jwtService.isTokenValid(jwt)) {
+        if (StringUtils.hasText(jwt)
+                && SecurityContextHolder.getContext()
+                .getAuthentication() == null) {
 
-            Claims claims = jwtService.extractAllClaims(jwt);
+            try {
 
-            String username = jwtService.extractUsername(jwt);
+                // Validate the User Service access token.
+                Claims claims = jwtService.validateAccessToken(jwt);
 
-            @SuppressWarnings("unchecked")
-            List<String> roles = claims.get("roles", List.class);
+                // Extract authenticated user email.
+                String email = claims.getSubject();
 
-            List<SimpleGrantedAuthority> authorities =
-                    roles.stream()
-                            .map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-                            .collect(Collectors.toList());
+                // Extract the single role claim.
+                String role = claims.get("role", String.class);
 
-            UsernamePasswordAuthenticationToken authentication =
-                    new UsernamePasswordAuthenticationToken(
-                            username,
-                            null,
-                            authorities
-                    );
+                // Convert JWT role into Spring Security authority.
+                String authority = role.startsWith("ROLE_")
+                        ? role
+                        : "ROLE_" + role;
 
-            authentication.setDetails(
-                    new WebAuthenticationDetailsSource()
-                            .buildDetails(request)
-            );
+                List<SimpleGrantedAuthority> authorities = List.of(
+                        new SimpleGrantedAuthority(authority)
+                );
 
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
+                // Create authenticated principal.
+                UsernamePasswordAuthenticationToken authentication =
+                        new UsernamePasswordAuthenticationToken(
+                                email,
+                                null,
+                                authorities
+                        );
+
+                // Attach request details.
+                authentication.setDetails(
+                        new WebAuthenticationDetailsSource()
+                                .buildDetails(request)
+                );
+
+                // Store authentication in security context.
+                SecurityContextHolder.getContext()
+                        .setAuthentication(authentication);
+
+            } catch (JwtException | IllegalArgumentException exception) {
+
+                // Reject invalid, expired or malformed tokens.
+                SecurityContextHolder.clearContext();
+
+            }
         }
 
         filterChain.doFilter(request, response);
@@ -74,7 +98,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         if (StringUtils.hasText(bearerToken)
                 && bearerToken.startsWith("Bearer ")) {
 
-            return bearerToken.substring(7);
+            return bearerToken.substring(7).trim();
         }
 
         return null;

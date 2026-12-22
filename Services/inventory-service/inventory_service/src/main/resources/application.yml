@@ -1,9 +1,36 @@
+
 spring:
+  application:
+    name: inventory-service
+
+  kafka:
+    bootstrap-servers: localhost:9092
+
+    # Consumer Configuration
+    consumer:
+      group-id: inventory-service-group
+      auto-offset-reset: earliest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+      properties:
+        spring.json.trusted.packages: "org.tradepulse.inventory_service"
+        spring.json.use.type.headers: false
+        spring.json.value.default.type: java.util.HashMap
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/tradepulse_inventory
-    username: tradepulse
-    password: tradepulse_password
+    url: jdbc:postgresql://localhost:5434/tradepulse_inventory
+    username: tradepulse_admin
+    password: "TradePulseDB2026!"
     driver-class-name: org.postgresql.Driver
+  eureka:
+    client:
+      register-with-eureka: false
+      fetch-registry: false
+      enabled: false
+
   jpa:
     hibernate:
       ddl-auto: update
@@ -11,19 +38,20 @@ spring:
     properties:
       hibernate:
         format_sql: true
-    database: postgresql
-    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
   flyway:
-    baseline-on-migrate: true
     enabled: true
+    baseline-on-migrate: true
     baseline-description: "init"
     baseline-version: 0
-    user:  tradepulse
+    user: tradepulse
     password: tradepulse_password
-  application:
-    name: inventory-service
+
 server:
   port: 8084
+
 jwt:
-  secret: YOUR_SUPER_SECRET_KEY_AT_LEAST_32_CHARACTERS_LONG
+  secret: ${JWT_SECRET}
   expiration: 900000
+
+

@@ -1,28 +1,21 @@
+
 package org.tradepulse.inventory_service;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.tradepulse.inventory_service.StockReservation;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
 public interface StockReservationRepository
         extends JpaRepository<StockReservation, UUID> {
 
-    Optional<StockReservation>
-    findByOrderId(
-            UUID orderId
-    );
-
-
-    boolean existsByOrderId(
-            UUID orderId
-    );
-
-
-    Optional<StockReservation>
-    findByOrderIdAndStatus(
+    Optional<StockReservation> findByOrderIdAndProductId(
             UUID orderId,
-            StockReservation.ReservationStatus status
+            UUID productId
     );
+
+    List<StockReservation> findAllByOrderId(UUID orderId);
+
+    List<StockReservation> findAllBySupplierId(UUID supplierId);
 }

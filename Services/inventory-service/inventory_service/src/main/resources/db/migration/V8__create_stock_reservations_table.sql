@@ -28,8 +28,8 @@ CREATE TABLE stock_reservations (
                                     CONSTRAINT chk_stock_reservation_quantity
                                         CHECK (quantity > 0),
 
-                                    CONSTRAINT uq_stock_reservation_order
-                                        UNIQUE (order_id)
+                                    CONSTRAINT uq_stock_reservation_order_supplier_product
+                                        UNIQUE (order_id, supplier_id, product_id)
 );
 
 CREATE INDEX idx_stock_reservation_supplier

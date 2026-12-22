@@ -9,6 +9,16 @@ import java.util.UUID;
 @Entity
 @Table(
         name = "stock_reservations",
+        uniqueConstraints = {
+                @UniqueConstraint(
+                        name = "uq_stock_reservation_order_supplier_product",
+                        columnNames = {
+                                "order_id",
+                                "supplier_id",
+                                "product_id"
+                        }
+                )
+        },
         indexes = {
                 @Index(
                         name = "idx_stock_reservation_supplier",
