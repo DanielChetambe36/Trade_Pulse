@@ -22,6 +22,7 @@ public class AddCartItemRequest {
     @NotNull
     private UUID sellerId;
 
+    @NotNull
     @Min(1)
     private Integer quantity;
 

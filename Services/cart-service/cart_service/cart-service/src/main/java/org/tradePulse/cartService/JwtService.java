@@ -1,6 +1,7 @@
 package org.tradePulse.cartService;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
@@ -105,25 +106,31 @@ public class JwtService {
     |--------------------------------------------------------------------------
     */
 
-    public boolean isTokenValid(
-            String token,
-            UserDetails userDetails
-    ) {
-
-        final String username =
-                extractUsername(token);
-
-        return username.equals(
-                userDetails.getUsername()
-        ) && !isTokenExpired(token);
-
-    }
 
     public boolean isTokenValid(String token) {
 
-        return !isTokenExpired(token);
+        try {
+            Claims claims = extractAllClaims(token);
 
+            String subject = claims.getSubject();
+            String tokenType = claims.get("type", String.class);
+            String role = claims.get("role", String.class);
+            Date expiration = claims.getExpiration();
+
+            return subject != null
+                    && !subject.isBlank()
+                    && "ACCESS".equals(tokenType)
+                    && role != null
+                    && !role.isBlank()
+                    && expiration != null
+                    && expiration.after(new Date());
+
+        } catch (JwtException | IllegalArgumentException ex) {
+            log.warn("JWT validation failed: {}", ex.getMessage());
+            return false;
+        }
     }
+
 
     public boolean isTokenExpired(String token) {
 

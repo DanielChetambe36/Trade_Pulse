@@ -69,7 +69,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                             null,
 
                             List.of(
-                                    new SimpleGrantedAuthority(role)
+                                    new SimpleGrantedAuthority(
+                                            role.startsWith("ROLE_") ? role : "ROLE_" + role
+                                    )
                             )
 
                     );
